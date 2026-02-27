@@ -6,6 +6,7 @@ services:
     container_name: eureka-server
     ports:
       - "8761:8761"
+
   gateway:
     build:
       context: ../apigateway/escuela_modelo
@@ -13,9 +14,13 @@ services:
     container_name: gateway
     ports:
       - "8082:8080"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
     depends_on:
+      - eureka-server
       - couponservice
       - productservice
+
   couponservice:
     build:
       context: ../couponservice/couponservice
@@ -23,6 +28,10 @@ services:
     container_name: couponservice
     ports:
       - "8081:8080"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
+    depends_on:
+      - eureka-server
 
   productservice:
     build:
@@ -31,5 +40,20 @@ services:
     container_name: productservice
     ports:
       - "8080:8080"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
     depends_on:
-      - couponservice
+      - eureka-server
+
+  localstack:
+    image: localstack/localstack
+    container_name: localstack
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=cloudwatch,logs,sqs,s3,sns,lambda
+      - DEBUG=1
+      - DOCKER_HOST=unix:///var/run/docker.sock
+    volumes:
+      - "./localstack_data:/var/lib/localstack"
+      - "/var/run/docker.sock:/var/run/docker.sock"

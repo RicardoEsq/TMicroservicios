@@ -28,7 +28,28 @@ public class CouponController {
             .code(code)
             .discount(10.0)
             .description("Coupon Description")
-            //.id(UUID.randomUUID().toString())
+            .createdAt(LocalDateTime.now())
+            .id(UUID.randomUUID().toString())
             .build();
+    }
+
+    @GetMapping("/list")
+    public java.util.List<CouponDto> listCoupons() {
+        return java.util.Arrays.asList(
+            CouponDto.builder()
+                .code("PROMO10")
+                .discount(10.0)
+                .description("10% Discount")
+                .createdAt(LocalDateTime.now())
+                .id(UUID.randomUUID().toString())
+                .build(),
+            CouponDto.builder()
+                .code("PROMO20")
+                .discount(20.0)
+                .description("20% Discount")
+                .createdAt(LocalDateTime.now())
+                .id(UUID.randomUUID().toString())
+                .build()
+        );
     }
 }
